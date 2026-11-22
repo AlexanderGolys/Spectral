@@ -1,43 +1,45 @@
 -- -*- coding: utf-8 -*-
 newPackage(
-	"Spectral",
-	Version => "1.0.1",
-	Date => "November 21, 2026",
-	Headline => "values serialized for the Spectral shell",
-	PackageImports => { "Complexes", "Varieties", "Text" },
-	Authors => { {
-		Name => "Alexander Golys",
-		Email => "alexandergolys@gmail.com",
-		HomePage => "https://eigenflux.dev"
-	} },
-	HomePage => "https://github.com/AlexanderGolys/Spectral",
-	Keywords => { "Interfaces" },
-	AuxiliaryFiles => true,
-	DebuggingMode => false
-)
+     "Spectral",
+     Version => "1.1.0",
+     Date => "November 22, 2026",
+     Headline => "values serialized for the Spectral shell",
+     PackageImports => {"Complexes", "Varieties", "Text"},
+     Authors => {{
+	       Name => "Alexander Golys",
+	       Email => "alexandergolys@gmail.com",
+	       HomePage => "https://eigenflux.dev"
+	       }},
+     HomePage => "https://github.com/AlexanderGolys/Spectral",
+     Keywords => {"Interfaces"},
+     AuxiliaryFiles => true,
+     DebuggingMode => false
+     )
 
 export {
-	"shape",
-	"typeShape",
-	"atom",
-	"HLG",
-	"highlightGroup",
-	"font",
-	"UnderExpression",
-	"OverExpression",
-	"AlignedExpression",
-	"DiagramExpression",
-	"TreeExpression",
-	"MapLabel",
-	"Straight"
-}
+     "shape",
+     "typeShape",
+     "atom",
+     "HLG",
+     "highlightGroup",
+     "font",
+     "UnderExpression",
+     "OverExpression",
+     "AlignedExpression",
+     "DiagramExpression",
+     "TreeExpression",
+     "MapLabel",
+     "ModuleLabel",
+     "Straight"
+     }
 
 -- The names a drawing keeps its fields under, and the spellings below theirs:
 -- keys only, protected as M2 asks of the names a package binds nothing to.
-protect \ { symbol Shape, symbol Parts, symbol Atom, symbol Highlight, symbol Font,
-	symbol Rows, symbol Pieces, symbol Arrows, symbol typeNames, symbol PathSeparator,
-	symbol Elided, symbol FileScheme, symbol LineMark, symbol ColumnMark,
-	symbol RangeMark, symbol UnnamedMap }
+protect \ {symbol Shape, symbol Parts, symbol Atom, symbol Highlight, symbol Font,
+     symbol Rows, symbol Pieces, symbol Arrows, symbol typeNames, symbol PathSeparator,
+     symbol Elided, symbol FileScheme, symbol LineMark, symbol ColumnMark,
+     symbol RangeMark, symbol UnnamedMap, symbol UnnamedModule, symbol UnnamedComplex,
+     symbol LongRange}
 
 -- HLG "Operator": one of the shell's highlight groups, a unit value known by its
 -- name alone. The shell keeps the groups and tells them as it starts, so a name
@@ -45,48 +47,55 @@ protect \ { symbol Shape, symbol Parts, symbol Atom, symbol Highlight, symbol Fo
 -- needs nothing here; before it tells, or with no shell at all, any name goes.
 knownGroups = null
 HLG = new SelfInitializingType of BasicList
-new HLG from String := (HLG, name) -> (
-	if knownGroups =!= null and not member(name, knownGroups) then
-		error("the shell has no highlight group " | format name);
-	{ name }
-)
-net HLG := toString HLG := group -> toString Adjacent { class group, format group#0 }
+
+new HLG from String := (HLG,name) -> (
+     if knownGroups =!= null and not member(name, knownGroups) then
+     error("the shell has no highlight group " | format name);
+     {name}
+     )
+net HLG :=
+toString HLG := group -> toString Adjacent {class group, format group#0}
 
 -- The faces an atom can be set in: TeX's own maths, italic letters and upright
 -- digits, is MathNormal; the rest are TeX's alphabets and text faces.
-fonts = { "MathNormal", "MathBB", "MathFrak", "MathCal", "MathBf", "MathIt", "MathRm",
-	"TextTT", "TextNormal", "TextBf", "TextIt" }
+fonts = {"MathNormal", "MathBB", "MathFrak", "MathCal", "MathBf", "MathIt", "MathRm",
+     "TextTT", "TextNormal", "TextBf", "TextIt"}
 
 -- What the shell reads that no value and nothing of M2's spells: how a path is
 -- separated, the mark standing for the directories a shortened path leaves out,
--- and a link to a file, `file:///a/b.m2#L12:C3-L14:C5`.
+-- a link to a file, `file:///a/b.m2#L12:C3-L14:C5`, the letters of a map, a
+-- module and a complex with no name, and the fewest names a range is left as a
+-- range for: x..z, three names, is spelled out, x, y, z, and p..s kept.
 Spelling = new HashTable from {
-	symbol PathSeparator => "/",
-	symbol Elided => "[...]",
-	symbol FileScheme => "file://",
-	symbol LineMark => "#L",
-	symbol ColumnMark => ":C",
-	symbol RangeMark => "-L",
-	symbol UnnamedMap => "f"
-}
+     symbol PathSeparator => "/",
+     symbol Elided => "[...]",
+     symbol FileScheme => "file://",
+     symbol LineMark => "#L",
+     symbol ColumnMark => ":C",
+     symbol RangeMark => "-L",
+     symbol UnnamedMap => "f",
+     symbol UnnamedModule => "M",
+     symbol UnnamedComplex => "C",
+     symbol LongRange => 4
+     }
 
 -- A drawing as the shell reads it: its shape, named by the class it draws or
 -- by Atom for a leaf, and its parts.
-shaped = (kind, parts) -> hashTable {
-	symbol Shape => toString kind,
-	symbol Parts => parts
-}
+shaped = (kind,parts) -> hashTable {
+     symbol Shape => toString kind,
+     symbol Parts => parts
+     }
 
 atom = method()
-atom (String, HLG, String) := (text, group, face) -> (
-	if not member(face, fonts) then
-		error("no font " | format face | "; there are " | demark(", ", fonts));
-	shaped(symbol Atom, hashTable {
-		symbol Text => text,
-		symbol Highlight => group#0,
-		symbol Font => face
-	})
-)
+atom(String, HLG, String) := (text,group,face) -> (
+     if not member(face, fonts) then
+     error("no font " | format face | "; there are " | demark(", ", fonts));
+     shaped(symbol Atom, hashTable {
+	       symbol Text => text,
+	       symbol Highlight => group#0,
+	       symbol Font => face
+	       })
+     )
 
 shape = method(Dispatch => Thing)
 typeShape = method(Dispatch => Thing)
@@ -113,6 +122,10 @@ TreeExpression = new HeaderType of Expression
 -- MapLabel{matrix, name}: how a map is labelled, by its matrix or by its name,
 -- dd_i or f_i, the shell drawing the one its settings choose.
 MapLabel = new HeaderType of Expression
+-- ModuleLabel{module, name}: how a module presented by matrices is drawn, by
+-- its presentation or by its name, C_i or M, the shell drawing the one its
+-- settings choose.
+ModuleLabel = new HeaderType of Expression
 
 load "./Spectral/expressions.m2"
 load "./Spectral/values.m2"
@@ -123,16 +136,16 @@ load "./Spectral/documentation.m2"
 -- rather than by a name holding it. A serializer that throws leaves the value
 -- spelled as M2 spells it.
 spelled = x -> atom(try toString x
-		else toString class x, HLG "Text", "TextTT")
+     else toString class x, HLG "Text", "TextTT")
 drawnAs = x -> hashTable {
-	symbol value => try shape x
-		else spelled x,
-	symbol location => try location x,
-	symbol document => if instance(x, Hypertext) then
-			page x
-}
+     symbol value => try shape x
+     else spelled x,
+     symbol location => try location x,
+     symbol document => if instance(x, Hypertext) then
+     page x
+     }
 typedAs = x -> try typeShape x else spelled class x
-inspectedAs = x -> try shape TreeExpression { branch expression x } else spelled x
+inspectedAs = x -> try shape TreeExpression {branch expression x} else spelled x
 
 beginDocumentation()
 
@@ -244,6 +257,7 @@ Node
     DiagramExpression
     TreeExpression
     MapLabel
+    ModuleLabel
     Straight
   Headline
     layouts the shell draws beyond Core's expressions
@@ -254,8 +268,9 @@ Node
       cell but the last. DiagramExpression{pieces, arrows} places pieces on a
       grid joined by labelled arrows, Straight giving the same diagram for a
       layout in characters. TreeExpression{{label, subtree}, …} is a hierarchy.
-      MapLabel{matrix, name} labels a map by its matrix or its name, as the
-      shell chooses.
+      MapLabel{matrix, name} labels a map by its matrix or its name, and
+      ModuleLabel{module, name} a module presented by matrices by its
+      presentation or its name, as the shell chooses.
     Example
       shape UnderExpression { 1, 2 }
 ///
