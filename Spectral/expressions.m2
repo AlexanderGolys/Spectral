@@ -1,4 +1,4 @@
--- M2's expressions as the shell draws th, TypicalValue => Boolean, TypicalValue => Boolean, TypicalValue => Booleanem: each class it lays out drawn by its
+-- M2's expressions as the shell draws them: each class it lays out drawn by its
 -- own shape, part by part, and each operator as a row of its operands and signs.
 
 row = shaped_RowExpression

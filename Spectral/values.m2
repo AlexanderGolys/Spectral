@@ -186,7 +186,7 @@ shape MutableMatrix := matrix' -> shape generatorsHeld(select(
 -- spelled by a symbol or a string, whatever builds the pair.
 optionKey = method(Dispatch => Thing)
 optionKey Thing := shape
-optionKey Holder := key -> optionKey @@ first
+optionKey Holder := optionKey @@ first
 optionKey Symbol := key -> typewritten(toString key, HLG "Option")
 optionKey String := key -> typewritten(key, HLG "Option")
 arrow = typewritten(toString symbol =>, HLG "Operator")
@@ -195,14 +195,32 @@ shape Option := pair -> row {optionKey pair#0, space, arrow, space, shape pair#1
 -- Pairs stacked between braces, keys, arrows and values aligned.
 tabulated = pairs' -> shaped(VerticalList, {shaped(AlignedExpression,
 	       ((key,entry) -> {optionKey key, arrow, shape entry}) \ toList pairs')})
+-- The mutable containers whose contents are being drawn. Only a mutable
+-- container can hold itself, anything else being built from values made before
+-- it; one met again among its own contents, as h after h#0 = h, is drawn there
+-- by its expression, which M2 spells by its count alone: MutableHashTable{...1...}.
+opened = new MutableHashTable
+openedOnce = (container,contents) -> (
+     if opened#?container then
+     return (lookup(shape, Thing)) container;
+     opened#container = true;
+     drawn := try contents container except failure do (
+	  remove(opened, container);
+	  error failure
+	  );
+     remove(opened, container);
+     drawn
+     )
 -- A table keeping the stock formatting shows its pairs; any other is drawn by
 -- its expression, as any value is: a type, a package or a Gröbner basis is a
 -- table too, which no one means to read pair by pair.
 shape HashTable := table -> (
      stock := kind -> lookup(expression, class table) === lookup(expression, kind)
      and lookup(net, class table) === lookup(net, kind);
-     if stock HashTable or stock MutableHashTable then
+     if stock HashTable then
      tabulated pairs table
+     else if stock MutableHashTable then
+     openedOnce(table, tabulated @@ pairs)
      else (lookup(shape, Thing)) table
      )
 -- A tally is the table of its counts, and a numbered list the table of its
@@ -212,7 +230,7 @@ shape NumberedVerticalList := tabulated @@ pairs
 
 -- A mutable list and a partition are lists apart from their names, which the
 -- type beside them gives; a set lists its members in the order its keys come.
-shape MutableList := shape @@ toList
+shape MutableList := items -> openedOnce(items, shape @@ toList)
 shape Partition := shape @@ toList
 shape Set := shape @@ keys
 

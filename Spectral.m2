@@ -1,8 +1,8 @@
 -- -*- coding: utf-8 -*-
 newPackage(
      "Spectral",
-     Version => "1.1.0",
-     Date => "November 22, 2026",
+     Version => "1.1.1",
+     Date => "November 28, 2026",
      Headline => "values serialized for the Spectral shell",
      PackageImports => {"Complexes", "Varieties", "Text"},
      Authors => {{
